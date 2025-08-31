@@ -1,0 +1,231 @@
+
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "RovionExecutorUI"
+gui.Parent = player:WaitForChild("PlayerGui")
+
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 500, 0, 320)
+frame.Position = UDim2.new(0.5, -250, 0.5, -160)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+
+
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1, 0, 0, 30)
+titleBar.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+titleBar.BorderSizePixel = 0
+titleBar.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -10, 1, 0)
+title.Position = UDim2.new(0, 5, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "⭐ Rovion Executor ⭐"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.TextSize = 16
+title.Parent = titleBar
+
+
+local scriptFrame = Instance.new("ScrollingFrame")
+scriptFrame.Size = UDim2.new(1, -20, 1, -90)
+scriptFrame.Position = UDim2.new(0, 10, 0, 40)
+scriptFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+scriptFrame.BorderSizePixel = 0
+scriptFrame.ScrollBarThickness = 6
+scriptFrame.Parent = frame
+
+local scriptBox = Instance.new("TextBox")
+scriptBox.Size = UDim2.new(1, -10, 1, 0)
+scriptBox.Position = UDim2.new(0, 5, 0, 0)
+scriptBox.BackgroundTransparency = 1
+scriptBox.TextColor3 = Color3.fromRGB(0, 255, 0)
+scriptBox.Font = Enum.Font.Code
+scriptBox.TextSize = 14
+scriptBox.MultiLine = true
+scriptBox.Text = "-- Rovion Executor Loaded!\n-- Type your script here...\nprint(\"Hello from Rovion Executor!\")"
+scriptBox.ClearTextOnFocus = false
+scriptBox.TextXAlignment = Enum.TextXAlignment.Left
+scriptBox.TextYAlignment = Enum.TextYAlignment.Top
+scriptBox.Parent = scriptFrame
+
+scriptBox.Changed:Connect(function()
+	scriptBox.Size = UDim2.new(1, -10, 0, scriptBox.TextBounds.Y + 10)
+	scriptFrame.CanvasSize = UDim2.new(0, 0, 0, scriptBox.TextBounds.Y + 20)
+end)
+
+
+local buttonFrame = Instance.new("Frame")
+buttonFrame.Size = UDim2.new(1, -20, 0, 30)
+buttonFrame.Position = UDim2.new(0, 10, 1, -40)
+buttonFrame.BackgroundTransparency = 1
+buttonFrame.Parent = frame
+
+local function makeButton(txt, xOffset)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 90, 1, 0)
+    btn.Position = UDim2.new(0, xOffset, 0, 0)
+    btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    btn.Text = txt
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 14
+    btn.Parent = buttonFrame
+    btn.AutoButtonColor = true
+    return btn
+end
+
+local runBtn = makeButton("Run", 0)
+local clearBtn = makeButton("Clear", 95)
+local attachBtn = makeButton("Attach", 190)
+local saveBtn = makeButton("Save", 285)
+local scriptsBtn = makeButton("Scripts", 380)
+
+
+local savedScripts = {}
+
+
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Size = UDim2.new(0, 200, 0, 20)
+statusLabel.Position = UDim2.new(1, -210, 0, 5)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = "Ready"
+statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+statusLabel.Font = Enum.Font.Gotham
+statusLabel.TextSize = 12
+statusLabel.TextXAlignment = Enum.TextXAlignment.Right
+statusLabel.Parent = titleBar
+
+
+local function executeScript(code)
+    statusLabel.Text = "Executing..."
+    statusLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+    
+    local success, result = pcall(function()
+        local func, err = loadstring(code)
+        if func then
+            return func()
+        else
+            error("Syntax Error: " .. tostring(err))
+        end
+    end)
+    
+    if success then
+        statusLabel.Text = "Success!"
+        statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+        print("Rovion Executor: Script executed successfully!")
+        if result then
+            print("Result:", result)
+        end
+    else
+        statusLabel.Text = "Error!"
+        statusLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+        warn("Rovion Executor Error:", result)
+    end
+    
+    -- Reset status after 3 seconds
+    wait(3)
+    statusLabel.Text = "Ready"
+    statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+end
+
+
+local savedFrame = Instance.new("Frame")
+savedFrame.Size = UDim2.new(0, 300, 0, 200)
+savedFrame.Position = UDim2.new(0.5, -150, 0.5, -100)
+savedFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+savedFrame.BorderSizePixel = 0
+savedFrame.Visible = false
+savedFrame.Parent = gui
+
+local savedTitle = Instance.new("TextLabel")
+savedTitle.Size = UDim2.new(1, 0, 0, 30)
+savedTitle.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+savedTitle.BorderSizePixel = 0
+savedTitle.Text = "Saved Scripts"
+savedTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+savedTitle.Font = Enum.Font.GothamBold
+savedTitle.TextSize = 16
+savedTitle.Parent = savedFrame
+
+local savedList = Instance.new("ScrollingFrame")
+savedList.Size = UDim2.new(1, -10, 1, -40)
+savedList.Position = UDim2.new(0, 5, 0, 35)
+savedList.BackgroundTransparency = 1
+savedList.ScrollBarThickness = 6
+savedList.Parent = savedFrame
+
+
+runBtn.MouseButton1Click:Connect(function()
+    local code = scriptBox.Text
+    if code and code ~= "" then
+        spawn(function()
+            executeScript(code)
+        end)
+    else
+        statusLabel.Text = "No Script!"
+        statusLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+        wait(2)
+        statusLabel.Text = "Ready"
+        statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+    end
+end)
+
+clearBtn.MouseButton1Click:Connect(function()
+	scriptBox.Text = ""
+end)
+
+attachBtn.MouseButton1Click:Connect(function()
+	statusLabel.Text = "Attached!"
+	statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+	print("Rovion Executor: Attached to game!")
+	wait(2)
+	statusLabel.Text = "Ready"
+end)
+
+saveBtn.MouseButton1Click:Connect(function()
+    if scriptBox.Text and scriptBox.Text ~= "" then
+        table.insert(savedScripts, scriptBox.Text)
+        statusLabel.Text = "Saved!"
+        statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+        print("Rovion Executor: Script saved!")
+        wait(2)
+        statusLabel.Text = "Ready"
+    end
+end)
+
+scriptsBtn.MouseButton1Click:Connect(function()
+	savedFrame.Visible = not savedFrame.Visible
+	savedList:ClearAllChildren()
+
+	for i, script in ipairs(savedScripts) do
+		local btn = Instance.new("TextButton")
+		btn.Size = UDim2.new(1, -10, 0, 30)
+		btn.Position = UDim2.new(0, 5, 0, (i - 1) * 35)
+		btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+		btn.Text = "Script " .. i
+		btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+		btn.Font = Enum.Font.Gotham
+		btn.TextSize = 14
+		btn.Parent = savedList
+
+		btn.MouseButton1Click:Connect(function()
+			scriptBox.Text = script
+			savedFrame.Visible = false
+		end)
+	end
+
+	savedList.CanvasSize = UDim2.new(0, 0, 0, #savedScripts * 35)
+end)
+
+
+frame.Active = true
+frame.Draggable = true
+savedFrame.Active = true
+savedFrame.Draggable = true
+
+print("Rovion Executor loaded successfully!")
